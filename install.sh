@@ -172,6 +172,16 @@ if [ -f "$xdpe_dir/meson.build" ]; then
     fi
     run ninja -C "$xdpe_dir/build"
     run sudo meson install -C "$xdpe_dir/build"
+    # On Fedora, as tools/build-hyprland does for Hyprland's: an
+    # xdg-desktop-portal that reads portal definitions only from /usr/share
+    # gets a link to this one (1.20 reads XDG_DATA_DIRS as well).
+    if [ "$prefix" != /usr ] && [ -r /etc/fedora-release ]; then
+        portal=/usr/share/xdg-desktop-portal/portals/eis.portal
+        if [ "$(readlink "$portal" 2>/dev/null)" != "$prefix/share/xdg-desktop-portal/portals/eis.portal" ]; then
+            run sudo mkdir -p /usr/share/xdg-desktop-portal/portals
+            run sudo ln -sf "$prefix/share/xdg-desktop-portal/portals/eis.portal" "$portal"
+        fi
+    fi
     # A new D-Bus service file is only seen after a reload.
     if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
         run dbus-send --session --type=method_call --dest=org.freedesktop.DBus \
