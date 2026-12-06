@@ -12,6 +12,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("virt-manager --show-systray")
     hl.exec_cmd("discord --start-minimized")
 
+    -- GPU Screen Recorder's overlay and replay daemon: this machine only.
+    hl.exec_cmd("gsr-ui launch-daemon")
+
     -- Synergy, sharing this keyboard and mouse with fanelitebook (the
     -- server here); see config/synergy.lua.
     require("config/synergy").start()
