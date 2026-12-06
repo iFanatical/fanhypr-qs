@@ -1,6 +1,7 @@
 #!/bin/sh
 # Install the Hyprland session: the session links and fanshell-qs, the bar,
-# and if wanted fanvid-qs, which plays video wallpapers.
+# xdg-desktop-portal-eis (remote input for Synergy, from ../xdg-desktop-portal-eis
+# or $XDPE_DIR), and if wanted fanvid-qs, which plays video wallpapers.
 #
 #     ./install.sh [--dry-run]
 #
@@ -103,7 +104,18 @@ need_shell_wayland
 # config starts or binds. One still missing after the install (a Gentoo USE
 # flag, say) is reported, not fatal.
 need_shell_optional
+# xdg-desktop-portal-eis, the RemoteDesktop and InputCapture portals Synergy
+# uses (hyprland-portals.conf): built from ../xdg-desktop-portal-eis below.
+need meson meson dev-build/meson meson "building xdg-desktop-portal-eis"
+need ninja ninja-build dev-build/ninja ninja "building xdg-desktop-portal-eis"
+need pc:libeis-1.0 libei-devel dev-libs/libei libei "building xdg-desktop-portal-eis"
+need pc:wayland-client wayland-devel dev-libs/wayland wayland "building xdg-desktop-portal-eis"
+need pc:xkbcommon libxkbcommon-devel x11-libs/libxkbcommon libxkbcommon "building xdg-desktop-portal-eis"
+have_pygobject() { python3 -c 'import gi; gi.require_version("Gio", "2.0")' 2>/dev/null; }
+need fn:have_pygobject python3-gobject dev-python/pygobject python-gobject \
+    "xdg-desktop-portal-eis (Synergy: RemoteDesktop, InputCapture)"
 need_optional_begin
+need notify-send libnotify x11-libs/libnotify libnotify "Synergy's and the portal's notifications"
 need Xwayland xorg-x11-server-Xwayland x11-base/xwayland xorg-xwayland \
     "X11 programs, and their tray icons"
 # config/environment sets QT_QPA_PLATFORMTHEME=qt6ct; without it Qt
@@ -146,6 +158,27 @@ elif [ "$video" = dry ]; then
     step "fanvid-qs: building and installing into $prefix/bin"
     printf '  would: make -C %s\n' "$fanvid_dir"
     printf '  would: sudo make -C %s install PREFIX=%s\n' "$fanvid_dir" "$prefix"
+fi
+
+# Remote input for Synergy (and Deskflow): RemoteDesktop and InputCapture,
+# which Hyprland's own portal doesn't fully cover.
+step "xdg-desktop-portal-eis: building and installing into $prefix"
+xdpe_dir=${XDPE_DIR:-"$repo/../xdg-desktop-portal-eis"}
+if [ -f "$xdpe_dir/meson.build" ]; then
+    if [ -f "$xdpe_dir/build/build.ninja" ]; then
+        run meson setup --reconfigure "$xdpe_dir/build" "$xdpe_dir" --prefix="$prefix"
+    else
+        run meson setup "$xdpe_dir/build" "$xdpe_dir" --prefix="$prefix"
+    fi
+    run ninja -C "$xdpe_dir/build"
+    run sudo meson install -C "$xdpe_dir/build"
+    # A new D-Bus service file is only seen after a reload.
+    if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+        run dbus-send --session --type=method_call --dest=org.freedesktop.DBus \
+            /org/freedesktop/DBus org.freedesktop.DBus.ReloadConfig || true
+    fi
+else
+    echo "warning: no xdg-desktop-portal-eis at $xdpe_dir (set XDPE_DIR): Synergy won't work under Hyprland" >&2
 fi
 
 # Last, so the bar restarts onto everything above. WAYLAND=1: a missing

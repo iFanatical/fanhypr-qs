@@ -62,6 +62,7 @@ The compositor and the session:
 |---|---|---|---|---|
 | Hyprland | built from source (`tools/build-hyprland`, see [Hyprland on Fedora](#hyprland-on-fedora)) | `gui-wm/hyprland` | `hyprland` | the compositor, and `hyprctl`. `config/hypr` is a Lua config, which needs Hyprland 0.56 or later; check your distribution's version |
 | Hyprland's portal | built with Hyprland | `gui-libs/xdg-desktop-portal-hyprland` | `xdg-desktop-portal-hyprland` | screen sharing and screenshots for other programs (`hyprland-portals.conf`) |
+| xdg-desktop-portal-eis | `../xdg-desktop-portal-eis`, built by `install.sh` (needs `libei-devel` `wayland-devel` `libxkbcommon-devel` `meson` `python3-gobject`) | same (`dev-libs/libei` `dev-libs/wayland` `x11-libs/libxkbcommon` `dev-build/meson` `dev-python/pygobject`) | same | remote input for Synergy (and Deskflow): RemoteDesktop for the client, InputCapture for the server (`hyprland-portals.conf`, `config/synergy.lua`) |
 | xdg-desktop-portal and its GTK backend | `xdg-desktop-portal` `xdg-desktop-portal-gtk` | `sys-apps/xdg-desktop-portal` `sys-apps/xdg-desktop-portal-gtk` | `xdg-desktop-portal` `xdg-desktop-portal-gtk` | file pickers and the colour scheme |
 | D-Bus | `dbus-tools` | `sys-apps/dbus` | `dbus` | notifications, the tray, media controls |
 | glib2 (`gsettings`) | `glib2` | `dev-libs/glib` | `glib2` | GTK theme, icons, font and colour scheme |

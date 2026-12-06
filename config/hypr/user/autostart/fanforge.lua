@@ -5,8 +5,14 @@ hl.on("hyprland.start", function()
     -- there is a desktop.
     hl.exec_cmd("systemctl --user start app-dev.lizardbyte.app.Sunshine.service")
 
-    -- Lan Mouse, sharing this keyboard and mouse with fanelitebook (left
-    -- edge). Only the daemon: the window (lan-mouse) attaches to it when
-    -- opened. Skipped if one is already running.
-    hl.exec_cmd("pgrep -x lan-mouse >/dev/null || lan-mouse daemon")
+    -- In their trays, as under oxwc.
+    hl.exec_cmd("steam -silent")
+    hl.exec_cmd("remmina -i")
+    hl.exec_cmd("heroic-run")
+    hl.exec_cmd("virt-manager --show-systray")
+    hl.exec_cmd("discord --start-minimized")
+
+    -- Synergy, sharing this keyboard and mouse with fanelitebook (the
+    -- server here); see config/synergy.lua.
+    require("config/synergy").start()
 end)
