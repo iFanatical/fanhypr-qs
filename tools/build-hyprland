@@ -17,6 +17,12 @@
 # installed into without sudo, and without the system's library path and
 # portal links (for trying a build). HYPR_DEPS=skip leaves the build
 # dependencies alone (on another distribution, say).
+#
+# HYPR_VERSIONS="Hyprland=0.57.2 aquamarine=0.16.0 ..." builds those
+# releases instead of the latest, part by part (a part it doesn't name is
+# the latest), older or newer than what's installed. The bootstrap passes
+# fanforge's own, so a Fedora machine runs what fanforge runs, and running
+# the bootstrap's desktop step again follows fanforge's updates.
 set -eu
 
 repo=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -75,6 +81,22 @@ fi
 latest_tag() {
     git ls-remote --tags --refs "https://github.com/hyprwm/$1.git" |
         sed 's|.*refs/tags/||' | grep -E '^v?[0-9]+(\.[0-9]+)*$' | sort -V | tail -n 1
+}
+
+# The release tag for version $2 of github.com/hyprwm/$1 (v1.2.3, or 1.2.3).
+version_tag() {
+    git ls-remote --tags --refs "https://github.com/hyprwm/$1.git" |
+        sed 's|.*refs/tags/||' | grep -xF -e "v$2" -e "$2" | head -n 1
+}
+
+# The version HYPR_VERSIONS asks for, for part $1; nothing when it names none.
+pinned_version() {
+    for _kv in ${HYPR_VERSIONS:-}; do
+        if [ "${_kv%%=*}" = "$1" ]; then
+            printf '%s\n' "${_kv#*=}"
+            return 0
+        fi
+    done
 }
 
 step "Hyprland: build dependencies"
@@ -184,17 +206,26 @@ rebuild=0
 for name in $stack; do
     [ "$name" = Hyprland ] && build_lua
     step "Hyprland: $name"
-    tag=$(latest_tag "$name")
-    [ -n "$tag" ] || die "cannot find $name's releases on GitHub"
+    want=$(pinned_version "$name")
+    if [ -n "$want" ]; then
+        tag=$(version_tag "$name" "$want")
+        [ -n "$tag" ] || die "$name has no release $want on GitHub (asked for by HYPR_VERSIONS)"
+        how=" (as asked)"
+    else
+        tag=$(latest_tag "$name")
+        [ -n "$tag" ] || die "cannot find $name's releases on GitHub"
+        how=" (the latest)"
+        [ -z "${HYPR_VERSIONS:-}" ] && how=
+    fi
     have=$(cat "$state/$name.version" 2>/dev/null || true)
     if [ "$rebuild" = 0 ] && [ "$tag" = "$have" ]; then
-        echo "ok      $tag"
+        echo "ok      $tag$how"
         continue
     fi
     if [ "$rebuild" = 1 ] && [ "$tag" = "$have" ]; then
         echo "$tag, rebuilt against the parts before it"
     else
-        echo "${have:-none} -> $tag"
+        echo "${have:-none} -> $tag$how"
     fi
     rebuild=1
     dir=$src/$name
