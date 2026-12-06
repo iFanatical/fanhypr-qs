@@ -4,6 +4,9 @@ local mod = "SUPER"
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd(programs.terminal))
 hl.bind(mod .. " + SHIFT + C", hl.dsp.window.close())
 hl.bind(mod .. " + SHIFT + BackSpace", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
+-- Hyprland reloads on its own when a config file changes; this is for when
+-- it didn't (a host file swapped in by link-config, say).
+hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 hl.bind(mod .. " + E", hl.dsp.exec_cmd(programs.file_manager))
 hl.bind(mod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))
 -- Center the focused floating window on its monitor.
@@ -22,6 +25,9 @@ hl.bind(mod .. " + K", function()
 end)
 hl.bind(mod .. " + SHIFT + J", hl.dsp.window.swap({ next = true }))
 hl.bind(mod .. " + SHIFT + K", hl.dsp.window.swap({ prev = true }))
+-- More and fewer windows in the master area (master layout).
+hl.bind(mod .. " + I", hl.dsp.layout("addmaster"))
+hl.bind(mod .. " + O", hl.dsp.layout("removemaster"))
 hl.bind(mod .. " + COMMA", hl.dsp.focus({ monitor = "-1" }))
 hl.bind(mod .. " + PERIOD", hl.dsp.focus({ monitor = "+1" }))
 hl.bind(mod .. " + SHIFT + COMMA", hl.dsp.window.move({ monitor = "-1", follow = false }))
@@ -29,8 +35,9 @@ hl.bind(mod .. " + SHIFT + PERIOD", hl.dsp.window.move({ monitor = "+1", follow 
 
 hl.bind(mod .. " + SHIFT + L", hl.dsp.window.resize({ x = 10, y = 0, relative = true }), { repeating = true })
 hl.bind(mod .. " + SHIFT + H", hl.dsp.window.resize({ x = -10, y = 0, relative = true }), { repeating = true })
-hl.bind(mod .. " + SHIFT + J", hl.dsp.window.resize({ x = 0, y = 10, relative = true }), { repeating = true })
-hl.bind(mod .. " + SHIFT + K", hl.dsp.window.resize({ x = 0, y = -10, relative = true }), { repeating = true })
+-- Up and down on Alt: Mod+Shift+J/K swap windows.
+hl.bind(mod .. " + ALT + J", hl.dsp.window.resize({ x = 0, y = 10, relative = true }), { repeating = true })
+hl.bind(mod .. " + ALT + K", hl.dsp.window.resize({ x = 0, y = -10, relative = true }), { repeating = true })
 
 -- Per-monitor workspaces where the host's config/workspaces file turns them
 -- on (config/monitor_workspaces.lua); otherwise Mod+1-5 are workspaces 1-5
@@ -38,6 +45,9 @@ hl.bind(mod .. " + SHIFT + K", hl.dsp.window.resize({ x = 0, y = -10, relative =
 local monitor_workspaces = require("config/monitor_workspaces")
 if monitor_workspaces.enabled then
     monitor_workspaces.bind(mod)
+    -- The focused monitor's next and previous occupied workspace.
+    hl.bind(mod .. " + Tab", hl.dsp.focus({ workspace = "m+1" }))
+    hl.bind(mod .. " + SHIFT + Tab", hl.dsp.focus({ workspace = "m-1" }))
 else
     for key = 1, 5 do
         hl.bind(mod .. " + " .. key, hl.dsp.focus({ workspace = key }))
@@ -49,12 +59,17 @@ else
 
     hl.bind(mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
     hl.bind(mod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
+    -- The next and previous occupied workspace.
+    hl.bind(mod .. " + Tab", hl.dsp.focus({ workspace = "e+1" }))
+    hl.bind(mod .. " + SHIFT + Tab", hl.dsp.focus({ workspace = "e-1" }))
 end
 
 local shell = programs.shell .. " ipc call "
 hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd(shell .. "menu toggle"))
 hl.bind(mod .. " + Space", hl.dsp.exec_cmd(shell .. "launcher toggle"))
 hl.bind(mod .. " + R", hl.dsp.exec_cmd(shell .. "runner toggle"))
+-- The prompt: run a typed command (a binary on $PATH and its arguments).
+hl.bind("CTRL + " .. mod .. " + Space", hl.dsp.exec_cmd(shell .. "prompt toggle"))
 hl.bind("ALT + V", hl.dsp.exec_cmd(shell .. "vpn tun1 toggle"))
 hl.bind("ALT + SHIFT + V", hl.dsp.exec_cmd(shell .. "vpn tun2 toggle"))
 hl.bind("ALT + N", hl.dsp.exec_cmd(shell .. "notifications toggle-dnd"))
