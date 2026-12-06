@@ -343,3 +343,8 @@ hl.layer_rule({
     blur = true,
     ignore_alpha = 0.1,
 })
+-- The login splash fades itself in and out (fanshell-qs's shell/splash.h).
+hl.layer_rule({
+    match = { namespace = "fanshell-qs-splash" },
+    no_anim = true,
+})

@@ -52,6 +52,9 @@ hl.config({
     misc = {
         force_default_wallpaper = -1,
         disable_hyprland_logo = true,
+        -- What shows before the shell draws: the login screen's dark
+        -- (fanshell-qs's greeter/hyprland.lua), so a login fades through it.
+        background_color = 0xff1a1b26,
         enable_swallow = true,
         animate_manual_resizes = true,
     },
