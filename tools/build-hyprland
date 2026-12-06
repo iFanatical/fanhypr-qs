@@ -44,9 +44,10 @@ stack="hyprwayland-scanner hyprutils hyprlang hyprcursor hyprgraphics hyprwire
        xdg-desktop-portal-hyprland hyprland-guiutils"
 
 # What they need from Fedora, by what they ask for (pkgconfig, cmake), as
-# their packages' BuildRequires list it. glaze, which Fedora lacks,
+# their packages' BuildRequires list it (giflib-devel: hyprgraphics 0.8's
+# find_package(GIF)). glaze, which Fedora lacks,
 # Hyprland's build fetches itself.
-deps="cmake gcc gcc-c++ git meson ninja-build gtest-devel mesa-libEGL-devel
+deps="cmake gcc gcc-c++ git meson ninja-build gtest-devel mesa-libEGL-devel giflib-devel
       muParser-devel cmake(pugixml) pkgconfig(absl_flat_hash_map)
       pkgconfig(cairo) pkgconfig(egl) pkgconfig(gbm) pkgconfig(gio-2.0)
       pkgconfig(glesv2) pkgconfig(glslang) pkgconfig(hwdata) pkgconfig(iniparser)
